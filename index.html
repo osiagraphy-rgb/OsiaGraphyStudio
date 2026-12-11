@@ -4,7 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>OsiaGraphy Studio</title>
-  <meta name="description" content="OsiaGraphy Studio">
+  <meta name="description" content="OsiaGraphy Studio - Photo and Graphic Editing Services">
+
+  <!-- Favicon / Browser tab icon -->
+  <link rel="icon" type="image/png" href="OsiaGraphy%20Logo.png">
+  <link rel="shortcut icon" href="OsiaGraphy%20Logo.png">
+
+  <!-- iPhone / iPad "Add to Home Screen" -->
+  <link rel="apple-touch-icon" href="OsiaGraphy%20Logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="OsiaGraphy">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Android / Chrome "Install app" -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <!-- Preview kapag shinare ang link (Facebook, Messenger, Viber, etc.) -->
+  <meta property="og:title" content="OsiaGraphy Studio">
+  <meta property="og:description" content="Photo and Graphic Editing Services">
+  <meta property="og:image" content="https://osiagraphy-rgb.github.io/OsiaGraphyStudio/OsiaGraphy%20Logo.png">
+  <meta property="og:type" content="website">
   <style>
     html, body {
       margin: 0;
@@ -37,6 +58,7 @@
       transition: opacity .4s ease;
     }
     #loader.hide { opacity: 0; pointer-events: none; }
+    #loader img { width: 96px; height: 96px; object-fit: contain; border-radius: 18px; }
     .spinner {
       width: 38px; height: 38px;
       border: 4px solid #e5e5e5;
@@ -50,6 +72,7 @@
 <body>
 
   <div id="loader">
+    <img src="OsiaGraphy%20Logo.png" alt="OsiaGraphy Studio">
     <div class="spinner"></div>
     <div>Loading OsiaGraphy Studio…</div>
   </div>
