@@ -40,7 +40,7 @@
       --bg-2: #0a0805;
 
       /* ===== Gold gradient edges (taas at baba) ===== */
-      --edge: 7px;                                   /* kapal ng gold strip, dagdag sa safe-area */
+      --edge: 0px;                                   /* PC/computer: walang gold line */
       --top-h:    calc(env(safe-area-inset-top, 0px)    + var(--edge));
       --bottom-h: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
 
@@ -80,11 +80,18 @@
 
     /* ===== Gold gradient strips (taas at baba) ===== */
     .edge {
+      display: none;               /* nakatago sa PC/computer */
       position: fixed;
       left: 0; right: 0;
       z-index: 12;                 /* laging nasa ibabaw, kahit may loader */
       overflow: hidden;
       pointer-events: none;
+    }
+
+    /* Lalabas lang ang gold strips sa phone / tablet (touch screen) */
+    @media (hover: none) and (pointer: coarse) {
+      :root { --edge: 7px; }       /* kapal ng gold strip, dagdag sa safe-area */
+      .edge { display: block; }
     }
     #safeTop {
       top: 0;
