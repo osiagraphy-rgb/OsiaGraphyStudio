@@ -20,8 +20,8 @@
   <!-- Android / Chrome "Install app" + kulay ng status bar (GOLD) -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#d4a017">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#d4a017">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#d4a017">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e0aa1f">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#b8860b">
   <meta name="msapplication-navbutton-color" content="#d4a017">
 
   <!-- Preview kapag shinare ang link (Facebook, Messenger, Viber, etc.) -->
@@ -39,9 +39,28 @@
       --bg-1: #1a1206;
       --bg-2: #0a0805;
 
-      /* Mga kulay ng safe-area (status bar sa taas / home bar sa baba) - puwede mong palitan */
-      --top-color: #d4a017;
-      --bottom-color: #0a0805;
+      /* ===== Gold gradient edges (taas at baba) ===== */
+      --edge: 7px;                                   /* kapal ng gold strip, dagdag sa safe-area */
+      --top-h:    calc(env(safe-area-inset-top, 0px)    + var(--edge));
+      --bottom-h: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
+
+      /* LIGHT MODE: mas maliwanag na gold */
+      --e1: #e0aa1f;   /* kapareho ng theme-color (status bar) */
+      --e2: #f3c940;
+      --e3: #fff2b0;   /* highlight line */
+      --e-shadow: rgba(120,80,0,.35);
+      --e-shine: rgba(255,255,255,.75);
+    }
+
+    /* DARK MODE: mas malalim, mayaman na gold */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --e1: #b8860b;  /* kapareho ng theme-color (status bar) */
+        --e2: #d9a521;
+        --e3: #ffe08a;
+        --e-shadow: rgba(0,0,0,.65);
+        --e-shine: rgba(255,244,190,.6);
+      }
     }
 
     html, body {
@@ -59,32 +78,51 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ===== Gold top safe-area (status bar / notch) at dark bottom safe-area ===== */
-    #safeTop {
+    /* ===== Gold gradient strips (taas at baba) ===== */
+    .edge {
       position: fixed;
-      top: 0; left: 0; right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: linear-gradient(180deg, var(--gold-3), var(--top-color));
-      z-index: 5;
+      left: 0; right: 0;
+      z-index: 12;                 /* laging nasa ibabaw, kahit may loader */
+      overflow: hidden;
       pointer-events: none;
     }
+    #safeTop {
+      top: 0;
+      height: var(--top-h);
+      background: linear-gradient(180deg, var(--e1) 0%, var(--e2) 62%, var(--e3) 100%);
+      box-shadow: 0 2px 10px var(--e-shadow);
+    }
     #safeBottom {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: env(safe-area-inset-bottom, 0px);
-      background: var(--bottom-color);
-      z-index: 5;
-      pointer-events: none;
+      bottom: 0;
+      height: var(--bottom-h);
+      background: linear-gradient(0deg, var(--e1) 0%, var(--e2) 62%, var(--e3) 100%);
+      box-shadow: 0 -2px 10px var(--e-shadow);
+    }
+    /* gumagalaw na kintab */
+    .edge::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0;
+      left: -45%;
+      width: 40%;
+      background: linear-gradient(100deg, transparent, var(--e-shine), transparent);
+      transform: skewX(-20deg);
+      animation: edgeShine 5s ease-in-out infinite;
+    }
+    #safeBottom::after { animation-delay: -2.5s; }
+    @keyframes edgeShine {
+      0%, 30% { left: -45%; }
+      75%, 100% { left: 125%; }
     }
 
     #app {
       position: fixed;
-      top: env(safe-area-inset-top, 0px);
-      bottom: env(safe-area-inset-bottom, 0px);
+      top: var(--top-h);
+      bottom: var(--bottom-h);
       left: 0;
       right: 0;
       width: 100%;
-      height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      height: calc(100% - var(--top-h) - var(--bottom-h));
       border: 0;
       display: block;
       background: var(--bg-2);
@@ -95,7 +133,7 @@
     #ptr {
       position: fixed;
       left: 50%;
-      top: env(safe-area-inset-top, 0px);
+      top: var(--top-h);
       width: 46px;
       height: 46px;
       margin-left: -23px;
@@ -339,9 +377,9 @@
 </head>
 <body>
 
-  <!-- Gold sa taas / dark sa baba (safe-area) -->
-  <div id="safeTop"></div>
-  <div id="safeBottom"></div>
+  <!-- Gold gradient sa taas at baba -->
+  <div id="safeTop" class="edge"></div>
+  <div id="safeBottom" class="edge"></div>
 
   <!-- Pull-to-refresh indicator -->
   <div id="ptr" aria-hidden="true">
