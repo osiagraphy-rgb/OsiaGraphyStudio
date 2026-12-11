@@ -15,26 +15,37 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="OsiaGraphy">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <!-- Android / Chrome "Install app" -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0a0805">
 
   <!-- Preview kapag shinare ang link (Facebook, Messenger, Viber, etc.) -->
   <meta property="og:title" content="OsiaGraphy Studio">
   <meta property="og:description" content="Photo and Graphic Editing Services">
   <meta property="og:image" content="https://osiagraphy-rgb.github.io/OsiaGraphyStudio/OsiaGraphy%20Logo.png">
   <meta property="og:type" content="website">
+
   <style>
+    :root {
+      --gold-1: #8a6212;
+      --gold-2: #d4a017;
+      --gold-3: #ffd45a;
+      --gold-4: #fff1b8;
+      --bg-1: #1a1206;
+      --bg-2: #0a0805;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #ffffff;
+      background: var(--bg-2);
     }
+
     #app {
       position: fixed;
       inset: 0;
@@ -42,39 +53,270 @@
       height: 100%;
       border: 0;
       display: block;
+      background: var(--bg-2);
     }
+
+    /* ================= LOADER ================= */
     #loader {
       position: fixed;
       inset: 0;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      gap: 14px;
-      background: #ffffff;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #444;
-      z-index: 2;
-      transition: opacity .4s ease;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(212,160,23,.28) 0%, rgba(212,160,23,.08) 35%, transparent 65%),
+        radial-gradient(ellipse at 50% 120%, rgba(255,212,90,.12) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      transition: opacity .9s ease, transform .9s ease, visibility .9s;
     }
-    #loader.hide { opacity: 0; pointer-events: none; }
-    #loader img { width: 96px; height: 96px; object-fit: contain; border-radius: 18px; }
-    .spinner {
-      width: 38px; height: 38px;
-      border: 4px solid #e5e5e5;
-      border-top-color: #333;
+    #loader.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Soft light beams */
+    .beam {
+      position: absolute;
+      top: -20%;
+      width: 40vmax;
+      height: 140%;
+      background: linear-gradient(90deg, transparent, rgba(255,212,90,.07), transparent);
+      transform: rotate(18deg);
+      animation: beamMove 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .beam.b1 { left: -10%; }
+    .beam.b2 { right: -10%; animation-delay: -3.5s; transform: rotate(-18deg); }
+    @keyframes beamMove {
+      0%, 100% { opacity: .2; transform: translateX(0) rotate(18deg); }
+      50%      { opacity: 1;  transform: translateX(6vw) rotate(18deg); }
+    }
+    .beam.b2 { animation-name: beamMove2; }
+    @keyframes beamMove2 {
+      0%, 100% { opacity: .2; transform: translateX(0) rotate(-18deg); }
+      50%      { opacity: 1;  transform: translateX(-6vw) rotate(-18deg); }
+    }
+
+    /* ---------- Logo stage ---------- */
+    .stage {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatY 4s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    .ring {
+      position: absolute;
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    }
+    .ring.r1 {
+      inset: 0;
+      background: conic-gradient(from 0deg, transparent 0 35%, var(--gold-1), var(--gold-3), var(--gold-4), var(--gold-3) 85%, transparent);
+      animation: spin 2.4s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(255,212,90,.9));
+    }
+    .ring.r2 {
+      inset: 14px;
+      background: conic-gradient(from 180deg, transparent 0 55%, var(--gold-2), var(--gold-4) 90%, transparent);
+      animation: spin 3.6s linear infinite reverse;
+      opacity: .85;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+              mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    }
+    .ring.r3 {
+      inset: -10px;
+      border: 1px dashed rgba(255,212,90,.35);
+      background: none;
+      -webkit-mask: none; mask: none;
+      animation: spin 18s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .halo {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,212,90,.55) 0%, transparent 70%);
+      animation: haloPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(.85); opacity: .5; }
+      50%      { transform: scale(1.25); opacity: 1; }
+    }
+
+    .logo {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1.5px rgba(255,212,90,.55),
+        0 0 28px rgba(255,212,90,.55),
+        0 10px 40px rgba(0,0,0,.7);
+      animation: logoPulse 2.4s ease-in-out infinite;
+    }
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* shine sweep across logo */
+    .logo::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -80%;
+      width: 50%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+      transform: skewX(-20deg);
+      animation: shine 2.8s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0%, 35%  { left: -80%; }
+      75%, 100% { left: 140%; }
+    }
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.05); }
+    }
+
+    /* ---------- Text ---------- */
+    .brand {
+      margin-top: 34px;
+      font-size: clamp(26px, 5vw, 38px);
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(100deg, var(--gold-1) 20%, var(--gold-4) 45%, var(--gold-3) 55%, var(--gold-1) 80%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+              background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      animation: textShimmer 3s linear infinite;
+      text-shadow: 0 0 30px rgba(255,212,90,.25);
+      text-align: center;
+      padding: 0 16px;
+    }
+    @keyframes textShimmer {
+      0%   { background-position: 130% 0; }
+      100% { background-position: -130% 0; }
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-size: clamp(11px, 2.6vw, 14px);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255,224,150,.75);
+      text-align: center;
+      padding: 0 16px;
+      animation: fadeUp 1.2s ease both .3s;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Progress ---------- */
+    .progress {
+      margin-top: 34px;
+      width: min(280px, 70vw);
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,212,90,.14);
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,212,90,.2);
+    }
+    .bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold-1), var(--gold-3), var(--gold-4), var(--gold-3));
+      background-size: 200% 100%;
+      box-shadow: 0 0 14px rgba(255,212,90,.9);
+      animation: barFlow 1.4s linear infinite;
+      transition: width .4s ease;
+    }
+    @keyframes barFlow { to { background-position: -200% 0; } }
+
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,224,150,.6);
+      min-height: 16px;
+    }
+    .dots::after {
+      content: "";
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%   { content: ""; }
+      25%  { content: "."; }
+      50%  { content: ".."; }
+      75%  { content: "..."; }
+    }
+
+    @media (max-width: 480px) {
+      .stage { width: 190px; height: 190px; }
+      .halo  { width: 150px; height: 150px; }
+      .logo  { width: 106px; height: 106px; border-radius: 24px; }
+      .brand { letter-spacing: 2px; margin-top: 28px; }
+      .tagline { letter-spacing: 3px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+    }
   </style>
 </head>
 <body>
 
   <div id="loader">
-    <img src="OsiaGraphy%20Logo.png" alt="OsiaGraphy Studio">
-    <div class="spinner"></div>
-    <div>Loading OsiaGraphy Studio…</div>
+    <canvas id="particles"></canvas>
+    <div class="beam b1"></div>
+    <div class="beam b2"></div>
+
+    <div class="stage">
+      <div class="halo"></div>
+      <div class="ring r3"></div>
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="logo"><img src="OsiaGraphy%20Logo.png" alt="OsiaGraphy Studio"></div>
+    </div>
+
+    <div class="brand">OsiaGraphy Studio</div>
+    <div class="tagline">Photo &amp; Graphic Editing Services</div>
+
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="status"><span id="statusText">Preparing your studio</span><span class="dots"></span></div>
   </div>
 
   <iframe
@@ -86,21 +328,114 @@
   ></iframe>
 
   <script>
-    // Apps Script Web App URL
+    // ===== Apps Script Web App URL =====
     var BASE_URL = "https://script.google.com/macros/s/AKfycbxvOs6G7buT1I-xO6hr5m9Mwh4Ri21ZXUQobx_5dHcJNt4DvAA7vl7-dUxAe40_47wq4w/exec";
 
-    // Ipasa ang query string (hal. ?page=xxx) mula sa GitHub link papunta sa Apps Script
-    var frame = document.getElementById("app");
+    var frame    = document.getElementById("app");
+    var loader   = document.getElementById("loader");
+    var bar      = document.getElementById("bar");
+    var statusEl = document.getElementById("statusText");
+
+    // Ipasa ang query string (hal. ?page=xxx) papunta sa Apps Script
     frame.src = BASE_URL + (window.location.search || "");
 
-    frame.addEventListener("load", function () {
-      document.getElementById("loader").classList.add("hide");
-    });
+    // ===== Progress simulation =====
+    var progress = 0;
+    var loaded = false;
+    var startTime = Date.now();
+    var MIN_SHOW = 2200; // minimum na oras (ms) para makita ang animation
 
-    // Safety: itago ang loader kahit hindi mag-fire ang load event
-    setTimeout(function () {
-      document.getElementById("loader").classList.add("hide");
-    }, 8000);
+    var messages = [
+      [0,  "Preparing your studio"],
+      [30, "Loading creative tools"],
+      [60, "Polishing the details"],
+      [85, "Almost ready"]
+    ];
+
+    var timer = setInterval(function () {
+      if (!loaded) {
+        // bumabagal habang papalapit sa 90%
+        progress += (90 - progress) * 0.045;
+      } else {
+        progress += (100 - progress) * 0.25;
+      }
+      bar.style.width = progress.toFixed(1) + "%";
+
+      for (var i = messages.length - 1; i >= 0; i--) {
+        if (progress >= messages[i][0]) { statusEl.textContent = messages[i][1]; break; }
+      }
+
+      if (loaded && progress > 99) {
+        clearInterval(timer);
+        bar.style.width = "100%";
+        statusEl.textContent = "Welcome";
+        setTimeout(hideLoader, 350);
+      }
+    }, 60);
+
+    function hideLoader() {
+      loader.classList.add("hide");
+      stopParticles();
+      setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 1000);
+    }
+
+    function markLoaded() {
+      var wait = Math.max(0, MIN_SHOW - (Date.now() - startTime));
+      setTimeout(function () { loaded = true; }, wait);
+    }
+    frame.addEventListener("load", markLoaded);
+    // Safety: kahit hindi mag-fire ang load event
+    setTimeout(function () { if (!loaded) markLoaded(); }, 12000);
+
+    // ===== Gold particles =====
+    var canvas = document.getElementById("particles");
+    var ctx = canvas.getContext("2d");
+    var parts = [], raf = null, W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    function spawn(initial) {
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : H + 10,
+        r: Math.random() * 2 + 0.6,
+        vy: Math.random() * 0.6 + 0.25,
+        vx: (Math.random() - 0.5) * 0.3,
+        a: Math.random() * 0.6 + 0.3,
+        tw: Math.random() * Math.PI * 2
+      };
+    }
+    function initParticles() {
+      resize();
+      var count = Math.round(Math.min(90, (W * H) / 14000));
+      parts = [];
+      for (var i = 0; i < count; i++) parts.push(spawn(true));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.y -= p.vy; p.x += p.vx; p.tw += 0.05;
+        if (p.y < -10) parts[i] = spawn(false);
+        var alpha = p.a * (0.55 + 0.45 * Math.sin(p.tw));
+        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
+        g.addColorStop(0, "rgba(255,225,130," + alpha + ")");
+        g.addColorStop(1, "rgba(255,200,60,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    function stopParticles() { if (raf) cancelAnimationFrame(raf); raf = null; }
+
+    window.addEventListener("resize", initParticles);
+    initParticles();
+    draw();
   </script>
 </body>
 </html>
