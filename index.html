@@ -579,5 +579,56 @@
     startSequence(2200);
     frame.src = FRAME_URL;
   </script>
+
+  <!-- ===== Screenshot deterrent: watermark + takip kapag umalis sa screen ===== -->
+  <style>
+    #wm { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: .13; }
+    #shield { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; background: #0a0805; color: #ffd45a; font: 700 15px/1.7 system-ui, sans-serif; }
+    #shield.on { display: flex; }
+    html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    @media print { body { display: none !important; } }
+  </style>
+  <div id="wm" aria-hidden="true"></div>
+  <div id="shield">Protektado ang OsiaGraphy Studio<br>I-tap para magpatuloy</div>
+  <script>
+  (function () {
+    var shield = document.getElementById('shield');
+    var hadFocus = false, holdUntil = 0;
+
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190">' +
+      '<text x="10" y="120" transform="rotate(-28 130 95)" fill="#d4a017" font-family="sans-serif" font-size="14" font-weight="700">' +
+      '\u00a9 OsiaGraphy Studio ' + new Date().toLocaleDateString('en-PH') + '</text></svg>';
+    document.getElementById('wm').style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+
+    function show() { shield.classList.add('on'); }
+    function check() {
+      if (Date.now() < holdUntil) return;
+      if (document.hidden) return show();
+      if (document.hasFocus()) { hadFocus = true; shield.classList.remove('on'); }
+      else if (hadFocus) show();
+    }
+    setInterval(check, 300);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pagehide', show);
+    shield.addEventListener('click', function () { window.focus(); shield.classList.remove('on'); });
+
+    function keys(e) {
+      var k = (e.key || '').toLowerCase();
+      var snip = k === 'printscreen' || (e.metaKey && e.shiftKey);
+      var save = (e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'u');
+      if (save) e.preventDefault();
+      if (snip) {
+        holdUntil = Date.now() + 2000; show();
+        try { navigator.clipboard.writeText('').catch(function () {}); } catch (err) {}
+      }
+    }
+    window.addEventListener('keydown', keys, true);
+    window.addEventListener('keyup', keys, true);
+    ['contextmenu', 'dragstart'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) { e.preventDefault(); });
+    });
+  })();
+  </script>
 </body>
 </html>
