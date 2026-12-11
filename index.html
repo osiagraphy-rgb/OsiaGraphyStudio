@@ -17,9 +17,10 @@
   <meta name="apple-mobile-web-app-title" content="OsiaGraphy">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-  <!-- Android / Chrome "Install app" -->
+  <!-- Android / Chrome "Install app" + kulay ng status bar (GOLD) -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0a0805">
+  <meta name="theme-color" content="#d4a017">
+  <meta name="msapplication-navbutton-color" content="#d4a017">
 
   <!-- Preview kapag shinare ang link (Facebook, Messenger, Viber, etc.) -->
   <meta property="og:title" content="OsiaGraphy Studio">
@@ -35,6 +36,10 @@
       --gold-4: #fff1b8;
       --bg-1: #1a1206;
       --bg-2: #0a0805;
+
+      /* Mga kulay ng safe-area (status bar sa taas / home bar sa baba) - puwede mong palitan */
+      --top-color: #d4a017;
+      --bottom-color: #0a0805;
     }
 
     html, body {
@@ -44,7 +49,6 @@
       height: 100%;
       overflow: hidden;
       background: var(--bg-2);
-      /* Walang pinch-zoom at double-tap zoom */
       touch-action: pan-x pan-y;
       -webkit-text-size-adjust: 100%;
          -moz-text-size-adjust: 100%;
@@ -53,16 +57,61 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* ===== Gold top safe-area (status bar / notch) at dark bottom safe-area ===== */
+    #safeTop {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: linear-gradient(180deg, var(--gold-3), var(--top-color));
+      z-index: 5;
+      pointer-events: none;
+    }
+    #safeBottom {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: env(safe-area-inset-bottom, 0px);
+      background: var(--bottom-color);
+      z-index: 5;
+      pointer-events: none;
+    }
+
     #app {
       position: fixed;
-      inset: 0;
+      top: env(safe-area-inset-top, 0px);
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: 0;
+      right: 0;
       width: 100%;
-      height: 100%;
+      height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       border: 0;
       display: block;
       background: var(--bg-2);
       touch-action: pan-x pan-y;
     }
+
+    /* ================= PULL TO REFRESH ================= */
+    #ptr {
+      position: fixed;
+      left: 50%;
+      top: env(safe-area-inset-top, 0px);
+      width: 46px;
+      height: 46px;
+      margin-left: -23px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 30%, var(--gold-4), var(--gold-2) 60%, var(--gold-1));
+      box-shadow: 0 0 16px rgba(255,212,90,.6), 0 6px 16px rgba(0,0,0,.55);
+      transform: translateY(-80px);
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
+      transition: transform .3s ease, opacity .25s ease, box-shadow .2s ease;
+    }
+    #ptr.drag { transition: none; }
+    #ptr.ready { box-shadow: 0 0 26px rgba(255,212,90,1), 0 6px 16px rgba(0,0,0,.55); }
+    #ptr svg { width: 24px; height: 24px; transition: transform .15s linear; }
 
     /* ================= LOADER ================= */
     #loader {
@@ -87,6 +136,7 @@
       visibility: hidden;
       pointer-events: none;
     }
+    #loader.quick { transition: opacity .35s ease, transform .35s ease, visibility .35s; }
 
     #particles {
       position: absolute;
@@ -96,7 +146,6 @@
       pointer-events: none;
     }
 
-    /* Soft light beams */
     .beam {
       position: absolute;
       top: -20%;
@@ -108,18 +157,16 @@
       pointer-events: none;
     }
     .beam.b1 { left: -10%; }
-    .beam.b2 { right: -10%; animation-delay: -3.5s; transform: rotate(-18deg); }
+    .beam.b2 { right: -10%; animation-delay: -3.5s; transform: rotate(-18deg); animation-name: beamMove2; }
     @keyframes beamMove {
       0%, 100% { opacity: .2; transform: translateX(0) rotate(18deg); }
       50%      { opacity: 1;  transform: translateX(6vw) rotate(18deg); }
     }
-    .beam.b2 { animation-name: beamMove2; }
     @keyframes beamMove2 {
       0%, 100% { opacity: .2; transform: translateX(0) rotate(-18deg); }
       50%      { opacity: 1;  transform: translateX(-6vw) rotate(-18deg); }
     }
 
-    /* ---------- Logo stage ---------- */
     .stage {
       position: relative;
       width: 220px;
@@ -188,13 +235,7 @@
         0 10px 40px rgba(0,0,0,.7);
       animation: logoPulse 2.4s ease-in-out infinite;
     }
-    .logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    /* shine sweep across logo */
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .logo::after {
       content: "";
       position: absolute;
@@ -205,7 +246,7 @@
       animation: shine 2.8s ease-in-out infinite;
     }
     @keyframes shine {
-      0%, 35%  { left: -80%; }
+      0%, 35%   { left: -80%; }
       75%, 100% { left: 140%; }
     }
     @keyframes logoPulse {
@@ -213,7 +254,6 @@
       50%      { transform: scale(1.05); }
     }
 
-    /* ---------- Text ---------- */
     .brand {
       margin-top: 34px;
       font-size: clamp(26px, 5vw, 38px);
@@ -227,7 +267,6 @@
       -webkit-text-fill-color: transparent;
       color: transparent;
       animation: textShimmer 3s linear infinite;
-      text-shadow: 0 0 30px rgba(255,212,90,.25);
       text-align: center;
       padding: 0 16px;
     }
@@ -244,14 +283,8 @@
       color: rgba(255,224,150,.75);
       text-align: center;
       padding: 0 16px;
-      animation: fadeUp 1.2s ease both .3s;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ---------- Progress ---------- */
     .progress {
       margin-top: 34px;
       width: min(280px, 70vw);
@@ -281,10 +314,7 @@
       color: rgba(255,224,150,.6);
       min-height: 16px;
     }
-    .dots::after {
-      content: "";
-      animation: dots 1.5s steps(4, end) infinite;
-    }
+    .dots::after { content: ""; animation: dots 1.5s steps(4, end) infinite; }
     @keyframes dots {
       0%   { content: ""; }
       25%  { content: "."; }
@@ -307,6 +337,19 @@
 </head>
 <body>
 
+  <!-- Gold sa taas / dark sa baba (safe-area) -->
+  <div id="safeTop"></div>
+  <div id="safeBottom"></div>
+
+  <!-- Pull-to-refresh indicator -->
+  <div id="ptr" aria-hidden="true">
+    <svg id="ptrArrow" viewBox="0 0 24 24" fill="none" stroke="#1a1206" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14"></path>
+      <path d="M6 13l6 6 6-6"></path>
+    </svg>
+  </div>
+
+  <!-- Loading screen -->
   <div id="loader">
     <canvas id="particles"></canvas>
     <div class="beam b1"></div>
@@ -338,20 +381,16 @@
   <script>
     // ===== Apps Script Web App URL =====
     var BASE_URL = "https://script.google.com/macros/s/AKfycbxvOs6G7buT1I-xO6hr5m9Mwh4Ri21ZXUQobx_5dHcJNt4DvAA7vl7-dUxAe40_47wq4w/exec";
+    var FRAME_URL = BASE_URL + (window.location.search || "");
 
     var frame    = document.getElementById("app");
     var loader   = document.getElementById("loader");
     var bar      = document.getElementById("bar");
     var statusEl = document.getElementById("statusText");
 
-    // Ipasa ang query string (hal. ?page=xxx) papunta sa Apps Script
-    frame.src = BASE_URL + (window.location.search || "");
-
-    // ===== Progress simulation =====
-    var progress = 0;
-    var loaded = false;
-    var startTime = Date.now();
-    var MIN_SHOW = 2200; // minimum na oras (ms) para makita ang animation
+    // ===== Loader + progress =====
+    var progress = 0, loaded = false, busy = true, timer = null, safety = null;
+    var startTime = Date.now(), minShow = 2200;
 
     var messages = [
       [0,  "Preparing your studio"],
@@ -360,62 +399,110 @@
       [85, "Almost ready"]
     ];
 
-    var timer = setInterval(function () {
-      if (!loaded) {
-        // bumabagal habang papalapit sa 90%
-        progress += (90 - progress) * 0.045;
-      } else {
-        progress += (100 - progress) * 0.25;
-      }
-      bar.style.width = progress.toFixed(1) + "%";
+    function startSequence(min) {
+      progress = 0; loaded = false; busy = true;
+      startTime = Date.now(); minShow = min;
+      bar.style.width = "0%";
+      statusEl.textContent = messages[0][1];
+      clearInterval(timer);
+      clearTimeout(safety);
 
-      for (var i = messages.length - 1; i >= 0; i--) {
-        if (progress >= messages[i][0]) { statusEl.textContent = messages[i][1]; break; }
-      }
+      timer = setInterval(function () {
+        progress += loaded ? (100 - progress) * 0.25 : (90 - progress) * 0.045;
+        bar.style.width = progress.toFixed(1) + "%";
 
-      if (loaded && progress > 99) {
-        clearInterval(timer);
-        bar.style.width = "100%";
-        statusEl.textContent = "Welcome";
-        setTimeout(hideLoader, 350);
-      }
-    }, 60);
+        for (var i = messages.length - 1; i >= 0; i--) {
+          if (progress >= messages[i][0]) { statusEl.textContent = messages[i][1]; break; }
+        }
+        if (loaded && progress > 99) {
+          clearInterval(timer);
+          bar.style.width = "100%";
+          statusEl.textContent = "Welcome";
+          setTimeout(hideLoader, 350);
+        }
+      }, 60);
 
-    function hideLoader() {
-      loader.classList.add("hide");
-      stopParticles();
-      setTimeout(function () { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 1000);
+      // Safety: kahit hindi mag-fire ang load event
+      safety = setTimeout(function () { if (busy && !loaded) markLoaded(); }, 12000);
     }
 
     function markLoaded() {
-      var wait = Math.max(0, MIN_SHOW - (Date.now() - startTime));
+      if (!busy) return;
+      var wait = Math.max(0, minShow - (Date.now() - startTime));
       setTimeout(function () { loaded = true; }, wait);
     }
     frame.addEventListener("load", markLoaded);
-    // Safety: kahit hindi mag-fire ang load event
-    setTimeout(function () { if (!loaded) markLoaded(); }, 12000);
 
-    // ===== Disable zoom =====
+    function hideLoader() {
+      busy = false;
+      loader.classList.add("hide");
+      setTimeout(stopParticles, 1000);
+    }
+
+    function showLoader() {
+      loader.classList.add("quick");
+      loader.classList.remove("hide");
+      initParticles();
+      startParticles();
+    }
+
+    // ===== Reload ng system (pull-to-refresh) =====
+    function refreshApp() {
+      resetPtr();
+      showLoader();
+      startSequence(1400);
+      frame.src = FRAME_URL;
+    }
+
+    // ===== Pull-to-refresh indicator =====
+    var ptr = document.getElementById("ptr");
+    var ptrArrow = document.getElementById("ptrArrow");
+    var THRESH = 70;
+
+    function setPtr(dist) {
+      if (busy) return;
+      ptr.classList.add("drag");
+      ptr.style.transform = "translateY(" + (Math.min(dist, 110) - 60) + "px)";
+      ptr.style.opacity = Math.min(1, dist / 40);
+      ptr.classList.toggle("ready", dist >= THRESH);
+      ptrArrow.style.transform = "rotate(" + (Math.min(dist / THRESH, 1) * 180) + "deg)";
+    }
+    function resetPtr() {
+      ptr.classList.remove("drag", "ready");
+      ptr.style.transform = "";
+      ptr.style.opacity = "";
+      ptrArrow.style.transform = "";
+    }
+
+    // Tumatanggap ng mensahe mula sa loob ng Apps Script (Index.html)
+    window.addEventListener("message", function (e) {
+      if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i.test(e.origin)) return;
+      var d = e.data;
+      if (!d || d.osia !== "ptr") return;
+
+      if (d.phase === "move") {
+        setPtr(+d.dist || 0);
+      } else if (d.phase === "release") {
+        if ((+d.dist || 0) >= THRESH && !busy) refreshApp();
+        else resetPtr();
+      } else {
+        resetPtr();
+      }
+    });
+
+    // ===== Disable zoom (parent page) =====
     (function () {
       var opt = { passive: false };
       function stop(e) { e.preventDefault(); }
-
-      // iOS Safari pinch gestures
       ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
         document.addEventListener(ev, stop, opt);
       });
-
-      // Pinch (2 daliri) sa touch screens
       document.addEventListener("touchmove", function (e) {
         if (e.touches && e.touches.length > 1) e.preventDefault();
       }, opt);
-
-      // Ctrl + mouse wheel zoom (desktop)
       window.addEventListener("wheel", function (e) {
         if (e.ctrlKey) e.preventDefault();
       }, opt);
-
-      // Ctrl/Cmd + (+ / - / 0) keyboard zoom
       window.addEventListener("keydown", function (e) {
         if ((e.ctrlKey || e.metaKey) &&
             ["+", "-", "=", "_", "0", "Add", "Subtract"].indexOf(e.key) !== -1) {
@@ -468,11 +555,16 @@
       }
       raf = requestAnimationFrame(draw);
     }
+    function startParticles() { if (!raf) draw(); }
     function stopParticles() { if (raf) cancelAnimationFrame(raf); raf = null; }
 
-    window.addEventListener("resize", initParticles);
+    window.addEventListener("resize", function () { if (raf) initParticles(); });
+
+    // ===== START =====
     initParticles();
-    draw();
+    startParticles();
+    startSequence(2200);
+    frame.src = FRAME_URL;
   </script>
 </body>
 </html>
