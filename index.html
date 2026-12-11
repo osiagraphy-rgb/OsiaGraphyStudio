@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>OsiaGraphy Studio</title>
+  <meta name="description" content="OsiaGraphy Studio">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      background: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #444;
+      z-index: 2;
+      transition: opacity .4s ease;
+    }
+    #loader.hide { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 38px; height: 38px;
+      border: 4px solid #e5e5e5;
+      border-top-color: #333;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <div>Loading OsiaGraphy Studio…</div>
+  </div>
+
+  <iframe
+    id="app"
+    title="OsiaGraphy Studio"
+    allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation; autoplay"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <script>
+    // Apps Script Web App URL
+    var BASE_URL = "https://script.google.com/macros/s/AKfycbxvOs6G7buT1I-xO6hr5m9Mwh4Ri21ZXUQobx_5dHcJNt4DvAA7vl7-dUxAe40_47wq4w/exec";
+
+    // Ipasa ang query string (hal. ?page=xxx) mula sa GitHub link papunta sa Apps Script
+    var frame = document.getElementById("app");
+    frame.src = BASE_URL + (window.location.search || "");
+
+    frame.addEventListener("load", function () {
+      document.getElementById("loader").classList.add("hide");
+    });
+
+    // Safety: itago ang loader kahit hindi mag-fire ang load event
+    setTimeout(function () {
+      document.getElementById("loader").classList.add("hide");
+    }, 8000);
+  </script>
+</body>
+</html>
