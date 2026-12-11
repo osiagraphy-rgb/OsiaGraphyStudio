@@ -40,7 +40,7 @@
       --bg-2: #0a0805;
 
       /* ===== Gold gradient edges (taas at baba) ===== */
-      --edge: 0px;                                   /* PC/computer: walang gold line */
+      --edge: 0px;                                   /* walang dagdag na gold line sa taas/baba */
       --top-h:    calc(env(safe-area-inset-top, 0px)    + var(--edge));
       --bottom-h: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
 
@@ -78,49 +78,15 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ===== Gold gradient strips (taas at baba) ===== */
+    /* ===== Safe-area fill lang (notch/status bar ng iPhone) - walang gold line ===== */
     .edge {
-      display: none;               /* nakatago sa PC/computer */
       position: fixed;
       left: 0; right: 0;
-      z-index: 12;                 /* laging nasa ibabaw, kahit may loader */
-      overflow: hidden;
+      z-index: 12;
       pointer-events: none;
     }
-
-    /* Lalabas lang ang gold strips sa phone / tablet (touch screen) */
-    @media (hover: none) and (pointer: coarse) {
-      :root { --edge: 7px; }       /* kapal ng gold strip, dagdag sa safe-area */
-      .edge { display: block; }
-    }
-    #safeTop {
-      top: 0;
-      height: var(--top-h);
-      background: linear-gradient(180deg, var(--e1) 0%, var(--e2) 62%, var(--e3) 100%);
-      box-shadow: 0 2px 10px var(--e-shadow);
-    }
-    #safeBottom {
-      bottom: 0;
-      height: var(--bottom-h);
-      background: linear-gradient(0deg, var(--e1) 0%, var(--e2) 62%, var(--e3) 100%);
-      box-shadow: 0 -2px 10px var(--e-shadow);
-    }
-    /* gumagalaw na kintab */
-    .edge::after {
-      content: "";
-      position: absolute;
-      top: 0; bottom: 0;
-      left: -45%;
-      width: 40%;
-      background: linear-gradient(100deg, transparent, var(--e-shine), transparent);
-      transform: skewX(-20deg);
-      animation: edgeShine 5s ease-in-out infinite;
-    }
-    #safeBottom::after { animation-delay: -2.5s; }
-    @keyframes edgeShine {
-      0%, 30% { left: -45%; }
-      75%, 100% { left: 125%; }
-    }
+    #safeTop    { top: 0;    height: var(--top-h);    background: var(--e1); }   /* kapareho ng status bar */
+    #safeBottom { bottom: 0; height: var(--bottom-h); background: var(--bg-2); } /* dark sa baba */
 
     #app {
       position: fixed;
