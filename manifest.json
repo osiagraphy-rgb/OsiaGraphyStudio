@@ -1,0 +1,25 @@
+{
+  "name": "OsiaGraphy Studio",
+  "short_name": "OsiaGraphy",
+  "description": "Photo and Graphic Editing Services",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "OsiaGraphy%20Logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "OsiaGraphy%20Logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
